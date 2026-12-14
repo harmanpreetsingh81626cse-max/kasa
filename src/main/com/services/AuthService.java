@@ -9,7 +9,7 @@ import main.com.dao.UserDAO;
 import main.com.models.User;
 import main.com.models.Buyer;
 import main.com.models.Owner;
-import main.com.Sequrity.PasswordUtil;
+import main.com.security.PasswordUtil;
 
 public class AuthService {
 

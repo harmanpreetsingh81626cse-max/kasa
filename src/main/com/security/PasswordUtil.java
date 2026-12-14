@@ -1,4 +1,4 @@
-package main.com.Sequrity;
+package main.com.security;
 
 import java.security.SecureRandom;
 import java.security.MessageDigest;
