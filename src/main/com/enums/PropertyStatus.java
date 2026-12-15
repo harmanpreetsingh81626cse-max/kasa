@@ -5,7 +5,5 @@ public enum PropertyStatus {
     AVAILABLE,
     SOLD,
     REJECTED,
-    RENTED,
-    APPROVED
-    
+    RENTED
 }
