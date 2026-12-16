@@ -1,3 +1,4 @@
+
 package main.com.ui;
 
 import java.math.BigDecimal;
@@ -15,6 +16,7 @@ public class OwnerMenu {
     private PropertyService propertyService = new PropertyService();
     private PropertyRequestService requestService = new PropertyRequestService();
     private TransactionService transactionService = new TransactionService();
+    private RentalService rentalService = new RentalService();
 
     public OwnerMenu(Scanner sc, User owner) {
         this.sc = sc;
@@ -44,7 +46,8 @@ public class OwnerMenu {
             System.out.println("  [6]  Accept Request");
             System.out.println("  [7]  Reject Request");
             System.out.println("  [8]  Transaction History");
-            System.out.println("  [9]  Logout");
+            System.out.println("  [9]  My Rental Bookings");
+            System.out.println("  [10] Logout");
             System.out.println("----------------------------------------");
             System.out.print("Enter your choice: ");
 
@@ -84,6 +87,9 @@ public class OwnerMenu {
                         transactionHistory();
                         break;
                     case 9:
+                        viewRentalBookings();
+                        break;
+                    case 10:
                         System.out.println("\nLogging out...");
                         break;
                     default:
@@ -93,12 +99,12 @@ public class OwnerMenu {
                 System.out.println("\nError: " + e.getMessage());
             }
 
-            if (choice != 9) {
+            if (choice != 10) {
                 System.out.println("\nPress Enter to continue...");
                 sc.nextLine();
             }
 
-        } while (choice != 9);
+        } while (choice != 10);
     }
 
     private void addProperty() throws Exception {
@@ -255,6 +261,31 @@ public class OwnerMenu {
             System.out.println("Amount         : " + t.getAmount());
             System.out.println("Status         : " + t.getStatus());
             System.out.println("Date           : " + t.getTransactionDate());
+            System.out.println("----------------------------------------");
+        }
+    }
+
+    private void viewRentalBookings() throws Exception {
+        List<Rental> rentals =
+                rentalService.getOwnerRentals(owner.getUserId());
+
+        System.out.println("\n          MY RENTAL BOOKINGS");
+        System.out.println("----------------------------------------");
+
+        if (rentals.isEmpty()) {
+            System.out.println("No rental bookings found.");
+            return;
+        }
+
+        for (Rental r : rentals) {
+            System.out.println("Rental ID    : " + r.getRentalId());
+            System.out.println("Property ID  : " + r.getPropertyId());
+            System.out.println("Buyer ID     : " + r.getBuyerId());
+            System.out.println("Start Date   : " + r.getStartDate());
+            System.out.println("End Date     : " + r.getEndDate());
+            System.out.println("Monthly Rent : " + r.getMonthlyRent());
+            System.out.println("Total Amount : " + r.getTotalAmount());
+            System.out.println("Status       : " + r.getStatus());
             System.out.println("----------------------------------------");
         }
     }

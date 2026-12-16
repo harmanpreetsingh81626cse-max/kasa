@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import main.com.dao.RentalDAO;
 import main.com.enums.ListingType;
@@ -70,5 +71,21 @@ public class RentalService {
                 LocalDateTime.now());
 
         return rentalDAO.addRental(rental);
+    }
+
+    public List<Rental> getBuyerRentals(int buyerId) throws SQLException {
+        if (buyerId <= 0) {
+            throw new IllegalArgumentException("Invalid buyer ID");
+        }
+
+        return rentalDAO.findByBuyerId(buyerId);
+    }
+
+    public List<Rental> getOwnerRentals(int ownerId) throws SQLException {
+        if (ownerId <= 0) {
+            throw new IllegalArgumentException("Invalid owner ID");
+        }
+
+        return rentalDAO.findByOwnerId(ownerId);
     }
 }

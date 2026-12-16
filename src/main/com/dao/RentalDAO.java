@@ -5,7 +5,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Optional;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import main.com.config.DatabaseConnection;
 import main.com.enums.RentalStatus;
@@ -44,8 +46,7 @@ public class RentalDAO {
     }
 
     public boolean hasOverlappingRental(int propertyId,
-            java.time.LocalDate startDate, java.time.LocalDate endDate)
-            throws SQLException {
+            LocalDate startDate, LocalDate endDate) throws SQLException {
 
         String sql = "SELECT rental_id FROM rentals "
                 + "WHERE property_id = ? AND status = 'CONFIRMED' "
@@ -62,5 +63,58 @@ public class RentalDAO {
                 return rs.next();
             }
         }
+    }
+
+    public List<Rental> findByBuyerId(int buyerId) throws SQLException {
+        String sql = "SELECT * FROM rentals WHERE buyer_id = ? ORDER BY booked_at DESC";
+        List<Rental> rentals = new ArrayList<>();
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, buyerId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    rentals.add(mapRental(rs));
+                }
+            }
+        }
+
+        return rentals;
+    }
+
+    public List<Rental> findByOwnerId(int ownerId) throws SQLException {
+        String sql = "SELECT * FROM rentals WHERE owner_id = ? ORDER BY booked_at DESC";
+        List<Rental> rentals = new ArrayList<>();
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, ownerId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    rentals.add(mapRental(rs));
+                }
+            }
+        }
+
+        return rentals;
+    }
+
+    private Rental mapRental(ResultSet rs) throws SQLException {
+        return new Rental(
+                rs.getInt("rental_id"),
+                rs.getInt("property_id"),
+                rs.getInt("buyer_id"),
+                rs.getInt("owner_id"),
+                rs.getDate("start_date").toLocalDate(),
+                rs.getDate("end_date").toLocalDate(),
+                rs.getBigDecimal("monthly_rent"),
+                rs.getBigDecimal("total_amount"),
+                RentalStatus.valueOf(rs.getString("status")),
+                rs.getTimestamp("booked_at").toLocalDateTime()
+        );
     }
 }

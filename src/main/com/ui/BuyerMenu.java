@@ -1,6 +1,7 @@
 package main.com.ui;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Scanner;
 
@@ -15,6 +16,7 @@ public class BuyerMenu {
     private PropertyService propertyService = new PropertyService();
     private PropertyRequestService requestService = new PropertyRequestService();
     private TransactionService transactionService = new TransactionService();
+    private RentalService rentalService = new RentalService();
 
     public BuyerMenu(Scanner sc, User buyer) {
         this.sc = sc;
@@ -42,9 +44,10 @@ public class BuyerMenu {
             System.out.println("  [4]  Send Property Request");
             System.out.println("  [5]  My Requests");
             System.out.println("  [6]  Cancel Request");
-            System.out.println("  [7]  Purchase Property");
-            System.out.println("  [8]  Transaction History");
-            System.out.println("  [9]  Logout");
+            System.out.println("  [7]  Transaction History");
+            System.out.println("  [8]  Book Rental");
+            System.out.println("  [9]  My Rentals");
+            System.out.println("  [10] Logout");
             System.out.println("----------------------------------------");
             System.out.print("Enter your choice: ");
 
@@ -78,12 +81,15 @@ public class BuyerMenu {
                         cancelRequest();
                         break;
                     case 7:
-                        purchaseProperty();
-                        break;
-                    case 8:
                         transactionHistory();
                         break;
+                    case 8:
+                        bookRental();
+                        break;
                     case 9:
+                        viewRentals();
+                        break;
+                    case 10:
                         System.out.println("\nLogging out...");
                         break;
                     default:
@@ -93,12 +99,12 @@ public class BuyerMenu {
                 System.out.println("\nError: " + e.getMessage());
             }
 
-            if (choice != 9) {
+            if (choice != 10) {
                 System.out.println("\nPress Enter to continue...");
                 sc.nextLine();
             }
 
-        } while (choice != 9);
+        } while (choice != 10);
     }
 
     private void browseProperties() throws Exception {
@@ -225,16 +231,6 @@ public class BuyerMenu {
         System.out.println("\nRequest cancelled successfully.");
     }
 
-    private void purchaseProperty() throws Exception {
-        System.out.print("\nEnter Property ID to purchase: ");
-        int id = Integer.parseInt(sc.nextLine());
-
-        int transactionId = transactionService.purchaseProperty(buyer, id);
-
-        System.out.println("\nPurchase successful!");
-        System.out.println("Transaction ID: " + transactionId);
-    }
-
     private void transactionHistory() throws Exception {
         List<Transaction> transactions =
                 transactionService.getBuyerTransactions(buyer.getUserId());
@@ -254,6 +250,48 @@ public class BuyerMenu {
             System.out.println("Amount         : " + t.getAmount());
             System.out.println("Status         : " + t.getStatus());
             System.out.println("Date           : " + t.getTransactionDate());
+            System.out.println("----------------------------------------");
+        }
+    }
+
+    private void bookRental() throws Exception {
+        System.out.print("\nEnter Property ID to rent: ");
+        int propertyId = Integer.parseInt(sc.nextLine());
+
+        System.out.print("Enter start date (YYYY-MM-DD): ");
+        LocalDate startDate = LocalDate.parse(sc.nextLine());
+
+        System.out.print("Enter rental duration in months: ");
+        int months = Integer.parseInt(sc.nextLine());
+
+        int rentalId = rentalService.bookRental(
+                buyer, propertyId, startDate, months);
+
+        System.out.println("\nRental booked successfully!");
+        System.out.println("Rental ID: " + rentalId);
+    }
+
+    private void viewRentals() throws Exception {
+        List<Rental> rentals =
+                rentalService.getBuyerRentals(buyer.getUserId());
+
+        System.out.println("\n                MY RENTALS");
+        System.out.println("----------------------------------------");
+
+        if (rentals.isEmpty()) {
+            System.out.println("You have no rental bookings.");
+            return;
+        }
+
+        for (Rental r : rentals) {
+            System.out.println("Rental ID    : " + r.getRentalId());
+            System.out.println("Property ID  : " + r.getPropertyId());
+            System.out.println("Start Date   : " + r.getStartDate());
+            System.out.println("End Date     : " + r.getEndDate());
+            System.out.println("Monthly Rent : " + r.getMonthlyRent());
+            System.out.println("Total Amount : " + r.getTotalAmount());
+            System.out.println("Status       : " + r.getStatus());
+            System.out.println("Booked At    : " + r.getBookedAt());
             System.out.println("----------------------------------------");
         }
     }
