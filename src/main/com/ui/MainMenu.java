@@ -1,3 +1,4 @@
+
 package main.com.ui;
 
 import java.util.Scanner;
@@ -27,7 +28,8 @@ public class MainMenu {
             System.out.println("----------------------------------------");
             System.out.println("  [1]  Login");
             System.out.println("  [2]  Create an Account");
-            System.out.println("  [3]  Exit");
+            System.out.println("  [3]  View as Guest");
+            System.out.println("  [4]  Exit");
             System.out.println("----------------------------------------");
             System.out.print("Enter your choice: ");
 
@@ -60,6 +62,10 @@ public class MainMenu {
                     break;
 
                 case 3:
+                    new GuestMenu(sc).showMenu();
+                    break;
+
+                case 4:
                     System.out.println("\nThank you for using Kasa!");
                     System.out.println("Goodbye!");
                     break;
@@ -68,11 +74,11 @@ public class MainMenu {
                     System.out.println("\nInvalid choice. Please try again.");
             }
 
-            if (choice != 3) {
+            if (choice != 4) {
                 System.out.println("\nPress Enter to continue...");
                 sc.nextLine();
             }
 
-        } while (choice != 3);
+        } while (choice != 4);
     }
 }

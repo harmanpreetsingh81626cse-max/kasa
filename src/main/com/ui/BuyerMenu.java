@@ -17,6 +17,7 @@ public class BuyerMenu {
     private PropertyRequestService requestService = new PropertyRequestService();
     private TransactionService transactionService = new TransactionService();
     private RentalService rentalService = new RentalService();
+    private ReviewService reviewService = new ReviewService();
 
     public BuyerMenu(Scanner sc, User buyer) {
         this.sc = sc;
@@ -47,7 +48,9 @@ public class BuyerMenu {
             System.out.println("  [7]  Transaction History");
             System.out.println("  [8]  Book Rental");
             System.out.println("  [9]  My Rentals");
-            System.out.println("  [10] Logout");
+            System.out.println("  [10] Submit a Review");
+            System.out.println("  [11] View Property Reviews");
+            System.out.println("  [12] Logout");
             System.out.println("----------------------------------------");
             System.out.print("Enter your choice: ");
 
@@ -90,6 +93,12 @@ public class BuyerMenu {
                         viewRentals();
                         break;
                     case 10:
+                        submitReview();
+                        break;
+                    case 11:
+                        viewPropertyReviews();
+                        break;
+                    case 12:
                         System.out.println("\nLogging out...");
                         break;
                     default:
@@ -99,12 +108,12 @@ public class BuyerMenu {
                 System.out.println("\nError: " + e.getMessage());
             }
 
-            if (choice != 10) {
+            if (choice != 12) {
                 System.out.println("\nPress Enter to continue...");
                 sc.nextLine();
             }
 
-        } while (choice != 10);
+        } while (choice != 12);
     }
 
     private void browseProperties() throws Exception {
@@ -292,6 +301,43 @@ public class BuyerMenu {
             System.out.println("Total Amount : " + r.getTotalAmount());
             System.out.println("Status       : " + r.getStatus());
             System.out.println("Booked At    : " + r.getBookedAt());
+            System.out.println("----------------------------------------");
+        }
+    }
+
+    private void submitReview() throws Exception {
+        System.out.print("\nEnter Property ID: ");
+        int propertyId = Integer.parseInt(sc.nextLine());
+
+        System.out.print("Rating (1-5): ");
+        int rating = Integer.parseInt(sc.nextLine());
+
+        System.out.print("Comment: ");
+        String comment = sc.nextLine();
+
+        int reviewId = reviewService.addReview(
+                buyer, propertyId, rating, comment);
+
+        System.out.println("\nReview submitted successfully!");
+        System.out.println("Review ID: " + reviewId);
+    }
+
+    private void viewPropertyReviews() throws Exception {
+        System.out.print("\nEnter Property ID: ");
+        int propertyId = Integer.parseInt(sc.nextLine());
+
+        List<Review> reviews = reviewService.getPropertyReviews(propertyId);
+
+        System.out.println("\n          PROPERTY REVIEWS");
+        System.out.println("----------------------------------------");
+
+        if (reviews.isEmpty()) {
+            System.out.println("No reviews found for this property.");
+            return;
+        }
+
+        for (Review review : reviews) {
+            System.out.println(review);
             System.out.println("----------------------------------------");
         }
     }
